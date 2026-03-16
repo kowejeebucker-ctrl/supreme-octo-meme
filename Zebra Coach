@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Zebra Coach Bus</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#281DF5;
+}
+
+header{
+background:#2FF719;
+color:white;
+padding:15px;
+}
+
+nav a{
+color:white;
+margin:15px;
+text-decoration:none;
+font-weight:bold;
+}
+
+.container{
+padding:20px;
+}
+
+.card{
+background:white;
+padding:15px;
+margin-top:10px;
+border-radius:5px;
+}
+
+button{
+background:black;
+color:white;
+padding:10px;
+border:none;
+cursor:pointer;
+}
+
+.hidden{
+display:none;
+}
+
+input, select{
+padding:8px;
+margin:5px;
+width:220px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+<img src="zebra~logo.png" alt="Zebra Coach Bus Logo" width="200">
+
+<h2>Zebra Coach Bus</h2>
+
+<nav>
+<a href="#">Home</a>
+<a href="#contact">Contact</a>
+</nav>
+
+</header>
+
+
+<div class="container">
+
+<h3>Search Bus</h3>
+
+<label>Travel Date</label>
+<input type="date" id="travelDate">
+
+<br>
+
+<label>Departure Time</label>
+<select id="travelTime">
+<option value="06:30">06:30 AM</option>
+<option value="07:00">07:00 AM</option>
+<option value="10:00">10:00 AM</option>
+<option value="11:00">11:00 AM</option>
+<option value="13:00">01:00 PM</option>
+<option value="15:00">03:00 PM</option>
+<option value="16:00">04:00 PM</option>
+</select>
+
+<br>
+
+<label>Select Route</label>
+
+<select id="route">
+
+<option value="Migori-Mbita" data-fare="500">
+Migori – Mbita (Ksh 500)
+</option>
+
+<option value="Mbita-Migori" data-fare="500">
+Mbita - Migori (Ksh 500)
+</option>
+
+<option value="Migori-Homabay" data-fare="300">
+Migori – Homabay (Ksh 300)
+</option>
+
+<option value="Homabay-Migori" data-fare="300">
+Homabay - Migori (Ksh 300)
+</option>
+
+<option value="Homabay-Kisumu" data-fare="500">
+Homabay – Kisumu (Ksh 500)
+</option>
+
+<option value="Kisumu-Homabay" data-fare="500">
+Kisumu - Homabay (Ksh 500)
+</option>
+
+</select>
+
+<br><br>
+
+<button onclick="showBus()">Show Available Bus</button>
+
+<div id="busResult"></div>
+
+</div>
+
+
+
+<div class="container hidden" id="bookingSection">
+
+<h3>Passenger Details</h3>
+
+<input type="text" id="name" placeholder="Passenger Name"><br>
+
+<select id="gender">
+<option>Male</option>
+<option>Female</option>
+</select><br>
+
+<input type="text" id="contact" placeholder="Phone Number"><br>
+
+<label>Select Seat</label>
+<select id="seat"></select><br>
+
+<button onclick="submitBooking()">Submit Booking</button>
+
+</div>
+
+
+
+<div class="container" id="contact">
+
+<h3>Contact Zebra Coach</h3>
+
+<p>Phone: 0798627532</p>
+<p>Email: zebra@coachbus.com</p>
+
+</div>
+
+
+
+<script>
+
+let buses=[
+
+{bus:"ZC101",route:"Migori-Mbita",time:"07:00",seats:44},
+{bus:"ZC101",route:"Mbita-Migori",time:"10:00",seats:44},
+{bus:"ZC101",route:"Migori-Mbita",time:"13:00",seats:44},
+{bus:"ZC101",route:"Mbita-Migori",time:"16:00",seats:44},
+
+{bus:"ZC102",route:"Mbita-Migori",time:"07:00",seats:44},
+{bus:"ZC102",route:"Migori-Mbita",time:"10:00",seats:44},
+{bus:"ZC102",route:"Mbita-Migori",time:"13:00",seats:44},
+{bus:"ZC102",route:"Migori-Mbita",time:"16:00",seats:44},
+
+{bus:"ZC103",route:"Homabay-Kisumu",time:"06:30",seats:44},
+{bus:"ZC103",route:"Kisumu-Homabay",time:"11:00",seats:44},
+{bus:"ZC103",route:"Homabay-Kisumu",time:"15:00",seats:44},
+
+{bus:"ZC104",route:"Kisumu-Homabay",time:"06:30",seats:44},
+{bus:"ZC104",route:"Homabay-Kisumu",time:"11:00",seats:44},
+{bus:"ZC104",route:"Kisumu-Homabay",time:"16:00",seats:44}
+
+];
+
+let selectedBus="";
+
+function showBus(){
+
+let date=document.getElementById("travelDate").value;
+let route=document.getElementById("route").value;
+let time=document.getElementById("travelTime").value;
+
+if(date==""){
+alert("Select travel date");
+return;
+}
+
+let now=new Date();
+let today=now.toISOString().split("T")[0];
+let currentTime=now.toTimeString().slice(0,5);
+
+if(date < today || (date===today && time < currentTime)){
+alert("Cannot book past travel date or time");
+return;
+}
+
+let busFound=buses.find(bus => bus.route===route && bus.time===time);
+
+let fare=document.getElementById("route")
+.options[document.getElementById("route").selectedIndex].dataset.fare;
+
+if(busFound){
+
+document.getElementById("busResult").innerHTML=
+
+`<div class="card">
+
+Bus Number: ${busFound.bus}<br>
+Route: ${route}<br>
+Departure Time: ${time}<br>
+Available Seats: ${busFound.seats}<br>
+Fare: Ksh ${fare}<br><br>
+
+<button onclick="bookBus('${busFound.bus}')">
+Book Seat
+</button>
+
+</div>`;
+
+}
+
+else{
+
+document.getElementById("busResult").innerHTML="No bus available for this route and time.";
+
+}
+
+}
+
+
+
+function bookBus(bus){
+
+selectedBus=bus;
+
+document.getElementById("bookingSection").classList.remove("hidden");
+
+let seatList=document.getElementById("seat");
+
+seatList.innerHTML="";
+
+for(let i=1;i<=40;i++){
+
+let option=document.createElement("option");
+
+option.value=i;
+option.text="Seat "+i;
+
+seatList.appendChild(option);
+
+}
+
+}
+
+
+
+function submitBooking(){
+
+let name=document.getElementById("name").value;
+let gender=document.getElementById("gender").value;
+let contact=document.getElementById("contact").value;
+let seat=document.getElementById("seat").value;
+
+if(name=="" || contact==""){
+alert("Enter passenger details");
+return;
+}
+
+let ticket="ZB"+Math.floor(Math.random()*1000000);
+
+alert("Mobile Money Payment Prompt Sent To "+contact);
+
+// SMS API placeholder
+sendSMS(contact,ticket,seat);
+
+alert("Booking Successful\nTicket:"+ticket+"\nSeat:"+seat);
+
+}
+
+
+
+function sendSMS(phone,ticket,seat){
+
+// Example SMS API integration
+// Use services like Africa's Talking or Twilio
+
+console.log("Sending SMS to "+phone);
+console.log("Ticket "+ticket+" Seat "+seat);
+
+}
+
+</script>
+
+</body>
+</html>
